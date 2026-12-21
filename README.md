@@ -10,6 +10,11 @@ a client-ready report — in a few lines.
 Built for students, freelancers, analysts and small businesses who get
 messy sheets from clients and need a presentable report fast.
 
+## What's new in v0.4.2
+
+- `chart.show()` now renders inline in Google Colab/Jupyter (found by
+  testing v0.4.1 on Colab: everything worked except chart display).
+
 ## What's new in v0.4.1
 
 - `report.add_chart(chart)` / `report.add_charts([...])`: put your own

@@ -32,7 +32,19 @@ class Chart:
         self.title = title
 
     def show(self) -> None:
-        plt.show()
+        """Display the chart (notebook-safe: Colab/Jupyter render it inline)."""
+        try:
+            from IPython.display import display
+            display(self.figure)
+        except Exception:
+            plt.show()
+
+    def _repr_png_(self):
+        """Let notebooks render the chart when it is a cell's last expression."""
+        import io
+        buffer = io.BytesIO()
+        self.figure.savefig(buffer, format="png", dpi=150, bbox_inches="tight")
+        return buffer.getvalue()
 
     def save(self, path: str | Path, dpi: int = 170) -> Path:
         path = Path(path)

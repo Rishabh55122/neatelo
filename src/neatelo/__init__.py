@@ -13,7 +13,7 @@ from .cleaning import clean_dataframe, format_indian
 from .utils.validation import NeateloError
 from .report import Report, analyze
 
-__version__ = "0.4.1"
+__version__ = "0.4.2"
 __all__ = ["analyze", "clean_dataframe", "format_indian", "Report", "calc",
            "NeateloError", "Chart", "bar", "barh", "clustered_bar",
            "stacked_bar", "percent_stacked_bar", "line", "multiline", "area",
