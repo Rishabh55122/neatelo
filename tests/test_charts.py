@@ -57,3 +57,15 @@ class CoreChartsTest(unittest.TestCase):
             nt.bar(DF, "Product", "Revenue", theme="neon")
         with self.assertRaises(nt.NeateloError):
             nt.bar(DF, "Nope", "Revenue")
+
+
+class AddChartToReportTest(unittest.TestCase):
+    def test_custom_charts_in_pdf(self):
+        report = nt.analyze(DF)
+        report.add_charts([nt.barh(DF, "Product", "Revenue"),
+                           nt.donut(DF, "Region")])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = report.save_pdf(Path(tmp) / "r.pdf")
+            self.assertTrue(path.stat().st_size > 0)
+            html_path = report.save_html(Path(tmp) / "r.html")
+            self.assertIn("Rows share by Region", html_path.read_text())

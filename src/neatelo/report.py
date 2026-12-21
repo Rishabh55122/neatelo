@@ -54,6 +54,24 @@ class Report:
         self.cleaning_log = cleaning_log or []
         self.source = source
         self.insights = self._build_insights()
+        self._extra_charts: list = []
+
+    def add_chart(self, chart) -> "Report":
+        """Add a neatelo Chart (nt.bar(...), nt.donut(...)) to this report.
+
+        Added charts appear in save_pdf() and save_html() after the
+        automatic charts. Returns the report for chaining.
+        """
+        if not hasattr(chart, "figure"):
+            raise TypeError("add_chart expects a neatelo Chart, e.g. nt.bar(df, 'x', 'y').")
+        self._extra_charts.append(chart)
+        return self
+
+    def add_charts(self, charts) -> "Report":
+        """Add several charts at once: report.add_charts([c1, c2, c3])."""
+        for chart in charts:
+            self.add_chart(chart)
+        return self
 
     # -- column helpers -------------------------------------------------
     @property
@@ -424,6 +442,9 @@ class Report:
                 pdf.savefig(chart, bbox_inches="tight")
                 plt.close(chart)
 
+            for chart in self._extra_charts:
+                pdf.savefig(chart.figure, bbox_inches="tight")
+
             preview = self._preview_frame(15)
             for col in preview.columns:
                 if pd.api.types.is_datetime64_any_dtype(preview[col]):
@@ -465,6 +486,15 @@ class Report:
             images.append(
                 f'<section><h2>{html.escape(title)}</h2>'
                 f'<img alt="{html.escape(title)}" '
+                f'src="data:image/png;base64,{encoded}"></section>'
+            )
+        for chart in self._extra_charts:
+            buffer = io.BytesIO()
+            chart.figure.savefig(buffer, format="png", dpi=150, bbox_inches="tight")
+            encoded = base64.b64encode(buffer.getvalue()).decode()
+            images.append(
+                f'<section><h2>{html.escape(chart.title)}</h2>'
+                f'<img alt="{html.escape(chart.title)}" '
                 f'src="data:image/png;base64,{encoded}"></section>'
             )
         insights = "".join(f"<li>{html.escape(i)}</li>" for i in self.insights)

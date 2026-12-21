@@ -160,5 +160,8 @@ class SportsGapsTest(unittest.TestCase):
         self.assertEqual(set(report.data["gender"].dropna()), {"Female", "Male"})
         self.assertEqual(set(report.data["sport"].dropna()), {"Cricket", "Tennis"})
         self.assertEqual(set(report.data["win"].dropna()), {"Yes", "No"})
+        gender_log = next(x for x in report.cleaning_log if "'gender'" in x)
+        self.assertNotIn("CRICKET", gender_log)
+        self.assertIn("counted as", gender_log)
         self.assertTrue(any("Check age" in x for x in report.insights))
         self.assertLessEqual(len(report._preview_frame(5).columns), 10)

@@ -169,18 +169,21 @@ def _normalise_categories(data: pd.DataFrame, log: list[str]) -> pd.DataFrame:
         for key, group in values.groupby(values.str.casefold()):
             canonical[key] = synonyms.get(key, group.value_counts().index[0])
         changed = 0
+        example: tuple[str, str] | None = None
         def fix(v):
-            nonlocal changed
+            nonlocal changed, example
             if not isinstance(v, str):
                 return v
             new = canonical.get(v.casefold(), v)
             if new != v:
                 changed += 1
+                if example is None:
+                    example = (v, new)
             return new
         data[col] = data[col].map(fix)
-        if changed:
+        if changed and example is not None:
             log.append(f"Merged {changed} spelling/case variant(s) in '{col}' "
-                       "(e.g. CRICKET/Cricket counted as one).")
+                       f"(e.g. '{example[0]}' counted as '{example[1]}').")
     return data
 
 

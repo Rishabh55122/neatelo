@@ -10,6 +10,13 @@ a client-ready report — in a few lines.
 Built for students, freelancers, analysts and small businesses who get
 messy sheets from clients and need a presentable report fast.
 
+## What's new in v0.4.1
+
+- `report.add_chart(chart)` / `report.add_charts([...])`: put your own
+  v0.4 charts inside the PDF/HTML report, after the automatic charts.
+- Cleaning log now shows the actual merged pair (e.g. 'F' counted as
+  'Female') instead of a generic example.
+
 ## What's new in v0.4
 
 - 12 core charts: `bar`, `barh`, `clustered_bar`, `stacked_bar`, `percent_stacked_bar`, `line`, `multiline`, `area`, `pie`, `donut`, `scatter`, `histogram` — each returns a Chart with `.show()`, `.save()` and `.data` (the calculated table behind it).
