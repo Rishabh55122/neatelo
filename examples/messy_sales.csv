@@ -1,0 +1,45 @@
+ Date ,City,Product, Amount ,Quantity,Discount
+11-10-2026,Delhi,Sunglasses,"₹2,499",1,0%
+12-12-2026, Mumbai ,Shoes,"₹2,495",5,0%
+14-11-2026,Delhi,Sunglasses,"₹1,598",2,15%
+02-12-2026,Hyderabad,Wallet,"₹1,598",2,
+02-12-2026,Delhi,T-Shirt,"₹50,000",4,0%
+18-10-2026, Mumbai ,Sunglasses,"₹5,996",4,0%
+19-11-2026,Delhi,Sunglasses,"₹10,998",2,
+21-10-2026,Pune,Wallet,"₹1,999",1,0%
+19-10-2026,Chennai,Wallet,"₹25,000",2,
+14-11-2026,Chennai,Watch,"₹19,995",5,10%
+08-10-2026,Pune,Watch,"₹1,299",1,
+16-11-2026,Pune,Shoes,"₹11,997",3,0%
+17-11-2026, Mumbai ,Bag,"₹2,997",3,15%
+02-12-2026,Pune,Watch,"₹3,995",5,10%
+23-11-2026,Pune,Bag,"₹50,000",4,0%
+27-10-2026,Hyderabad,Wallet,"₹5,996",4,0%
+02-12-2026,Hyderabad,Bag,"₹7,495",5,10%
+23-11-2026,Delhi,Bag,"₹77,250",3,10%
+06-12-2026,Delhi,T-Shirt,"₹3,196",4,10%
+05-12-2026,Chennai,Bag,"₹5,196",4,0%
+06-11-2026,Bengaluru,T-Shirt,"₹12,495",5,15%
+28-12-2026,Bengaluru,Wallet,"₹5,996",4,15%
+08-10-2026, Mumbai ,T-Shirt,"₹1,598",2,5%
+01-11-2026,Bengaluru,Watch,"₹25,000",2,0%
+05-11-2026,Pune,Sunglasses,"₹16,497",3,10%
+05-12-2026,Hyderabad,Wallet,"₹27,495",5,0%
+15-12-2026,Chennai,Bag,"₹21,996",4,15%
+04-11-2026,Delhi,T-Shirt,"₹1,03,000",4,0%
+07-11-2026,Bengaluru,Sunglasses,₹999,1,0%
+04-10-2026,Pune,Shoes,"₹25,000",2,10%
+20-10-2026,Pune,Bag,"₹1,598",2,5%
+21-11-2026,Bengaluru,Bag,"₹9,995",5,0%
+04-11-2026,Chennai,Watch,"₹15,996",4,0%
+05-10-2026,Chennai,Wallet,"₹5,997",3,5%
+17-10-2026,Bengaluru,T-Shirt,"₹6,495",5,
+01-12-2026,Hyderabad,Watch,"₹1,499",1,
+12-10-2026,Pune,Sunglasses,"₹3,998",2,
+11-12-2026, Mumbai ,T-Shirt,"₹6,495",5,15%
+24-10-2026,Chennai,Watch,"₹6,495",5,0%
+01-11-2026, Mumbai ,Wallet,"₹11,997",3,
+12-11-2026,Delhi,T-Shirt,"₹5,997",3,0%
+08-11-2026, Mumbai ,Bag,"₹3,897",3,
+02-12-2026,Hyderabad,Wallet,"₹1,598",2,
+,,,,,

@@ -1,0 +1,90 @@
+# Neatelo
+
+**Messy sheet in. Neat report out.**
+
+Neatelo is a small Python library that combines **pandas + Matplotlib**
+into one simple workflow: give it a messy Excel or CSV file, and it
+cleans the data, finds the key insights, draws clean charts and exports
+a client-ready report — in a few lines.
+
+Built for students, freelancers, analysts and small businesses who get
+messy sheets from clients and need a presentable report fast.
+
+## Install
+
+```bash
+pip install neatelo
+```
+
+## Quick start
+
+```python
+import neatelo
+
+report = neatelo.analyze("sales.xlsx")
+
+print(report.summary())                      # key insights + what was cleaned
+report.save_pdf("sales-report.pdf")          # client-ready PDF with charts
+report.save_excel("sales-cleaned.xlsx")      # cleaned data + summary sheet
+report.save_html("sales-report.html")        # self-contained HTML report
+report.save_charts("charts/")                # chart PNGs
+
+clean_df = report.data                       # cleaned pandas DataFrame
+```
+
+You can also pass a DataFrame directly: `neatelo.analyze(df)`.
+
+## Command line
+
+```bash
+neatelo sales.xlsx
+neatelo sales.csv --html report.html --excel cleaned.xlsx --charts charts/
+```
+
+## What it cleans
+
+- Fully empty rows and columns, exact duplicate rows
+- Messy column names (extra spaces, blanks, duplicates)
+- Extra spaces inside text, and missing-value words like `NA`, `N/A`, `-`
+- Currency values like `₹1,25,000`, `Rs. 2,499`, `$1,299` → real numbers
+  (Indian digit grouping included)
+- Percents like `10%` → `10`
+- Dates like `05-01-2026` (day-first) → real dates
+
+Every fix is listed in `report.cleaning_log`, so you always know what
+changed. Nothing is silently dropped except empty and duplicate rows,
+and those are reported too.
+
+## What the report contains
+
+- Key insights in plain English: totals, averages, top category,
+  leading category by value, date range, missing values, strongest
+  relationship between numeric columns
+- Up to four clean charts: category totals, trend over time,
+  distribution, and missing values by column
+- A preview of the cleaned data
+
+Numbers in insights use Indian formatting (`1,25,000`) so reports read
+naturally for Indian clients.
+
+## Try the sample
+
+The repo includes a deliberately messy sample file:
+
+```bash
+python examples/demo.py
+```
+
+It prints the insights and writes `sample-report.pdf`,
+`sample-report.html` and `sample-cleaned.xlsx` into `examples/`.
+
+## Roadmap
+
+- More chart choices and themes
+- Excel formatting themes for the cleaned workbook
+- Hindi/Hinglish insight summaries
+- Multi-sheet Excel support
+
+## License
+
+MIT — see [LICENSE](LICENSE).

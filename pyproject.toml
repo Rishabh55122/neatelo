@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neatelo"
+version = "0.1.0"
+description = "Messy sheet in. Neat report out. Clean Excel/CSV data and build a client-ready report with charts in a few lines."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Rishabh" }]
+keywords = ["pandas", "matplotlib", "excel", "csv", "data-cleaning", "report", "charts", "dashboard"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "pandas>=1.5",
+    "matplotlib>=3.5",
+    "openpyxl>=3.1",
+]
+
+[project.scripts]
+neatelo = "neatelo.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Rishabh55122/neatelo"
+Repository = "https://github.com/Rishabh55122/neatelo"
+
+[tool.setuptools.packages.find]
+where = ["src"]
