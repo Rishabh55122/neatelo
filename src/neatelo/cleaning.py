@@ -10,6 +10,12 @@ import pandas as pd
 MISSING_WORDS = {"", "na", "n/a", "null", "none", "nan", "-", "--", "?"}
 CURRENCY_RE = re.compile(r"(?i)(?:₹|rs\.?|inr|\$|€|£)")
 DATE_HINTS = ("date", "time", "day", "month", "year", "dob", "created", "updated")
+# Year-first (ISO-style) dates must never go through day-first parsing:
+# 2026-12-07 is 7 December, not 12 July.
+ISO_DATE_RE = re.compile(
+    r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})"
+    r"([ T]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?$"
+)
 
 
 @dataclass
@@ -113,6 +119,22 @@ def _try_dates(series: pd.Series, column: str) -> pd.Series | None:
     if with_sep < 0.8 and not hinted:
         return None
     parsed = pd.to_datetime(series, errors="coerce", dayfirst=True, format="mixed")
+    # Re-parse year-first values explicitly so the result does not depend on
+    # how a given pandas version applies dayfirst to ISO-style dates.
+    iso_values = series.map(
+        lambda v: ISO_DATE_RE.match(v.strip()) if isinstance(v, str) else None
+    )
+    iso_mask = iso_values.notna()
+    if iso_mask.any():
+        normalised = iso_values[iso_mask].map(
+            lambda m: (
+                f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+                f"{m.group(4) or ''}"
+            )
+        )
+        parsed.loc[iso_mask] = pd.to_datetime(
+            normalised, errors="coerce", format="ISO8601"
+        )
     present = series.notna()
     if parsed[present].notna().sum() == 0:
         return None
@@ -161,7 +183,11 @@ def clean_dataframe(df: pd.DataFrame) -> CleaningResult:
             dates = _try_dates(data[col], col)
             if dates is not None:
                 data[col] = dates
-                log.append(f"Converted '{col}' to dates (day-first, e.g. DD-MM-YYYY).")
+                log.append(
+                    f"Converted '{col}' to dates "
+                    "(ISO YYYY-MM-DD kept year-first; other dates day-first, "
+                    "e.g. DD-MM-YYYY)."
+                )
 
     before = len(data)
     data = data.drop_duplicates().reset_index(drop=True)

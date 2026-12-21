@@ -10,6 +10,12 @@ a client-ready report — in a few lines.
 Built for students, freelancers, analysts and small businesses who get
 messy sheets from clients and need a presentable report fast.
 
+## What's new in v0.2.1
+
+- ISO dates (`YYYY-MM-DD`, with or without a time) are always read
+  year-first — `2026-12-07` is 7 December — while other dates such as
+  `05-01-2026` stay day-first (5 January).
+
 ## What's new in v0.2
 
 - Multi-value categories are split and counted (e.g. `Drama, Comedy`

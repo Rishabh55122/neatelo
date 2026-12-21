@@ -33,6 +33,29 @@ class CleaningTests(unittest.TestCase):
         # Duplicate and empty rows removed.
         self.assertEqual(len(df), 2)
 
+    def test_iso_dates_stay_year_first(self):
+        # Regression (found on the Santa 2026 Kaggle data): an ISO date like
+        # 2026-12-07 is 7 December and must not be read day-first as 12 July,
+        # while a DD-MM-YYYY value in the same column stays day-first.
+        df = pd.DataFrame(
+            {
+                "time": [
+                    "2026-12-07 17:00:20",
+                    "2026-12-08",
+                    "05-01-2026",
+                    "2026/12/09",
+                ],
+                "score": [1, 2, 3, 4],
+            }
+        )
+        result = neatelo.clean_dataframe(df)
+        dates = result.data["time"]
+        self.assertEqual((dates.iloc[0].month, dates.iloc[0].day), (12, 7))
+        self.assertEqual(dates.iloc[0].hour, 17)
+        self.assertEqual((dates.iloc[1].month, dates.iloc[1].day), (12, 8))
+        self.assertEqual((dates.iloc[2].month, dates.iloc[2].day), (1, 5))
+        self.assertEqual((dates.iloc[3].month, dates.iloc[3].day), (12, 9))
+
     def test_format_indian(self):
         self.assertEqual(neatelo.format_indian(125000), "1,25,000")
         self.assertEqual(neatelo.format_indian(10000000), "1,00,00,000")
