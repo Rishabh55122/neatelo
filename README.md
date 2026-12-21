@@ -10,6 +10,16 @@ a client-ready report — in a few lines.
 Built for students, freelancers, analysts and small businesses who get
 messy sheets from clients and need a presentable report fast.
 
+## What's new in v0.2
+
+- Multi-value categories are split and counted (e.g. `Drama, Comedy`
+  counts for both genres), and top values are charted even when a column
+  has more than 30 unique values (e.g. 44 languages).
+- Rating-style columns get an average insight, and the top row is named
+  (e.g. the most popular movie).
+- Long text and URLs are truncated in PDF/HTML previews so tables stay readable.
+- Up to five charts, including two category charts.
+
 ## Install
 
 ```bash

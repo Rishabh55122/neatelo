@@ -8,5 +8,5 @@ and exports a client-ready report.
 from .cleaning import clean_dataframe, format_indian
 from .report import Report, analyze
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["analyze", "clean_dataframe", "format_indian", "Report", "__version__"]

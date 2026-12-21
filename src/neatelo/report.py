@@ -21,13 +21,23 @@ from .cleaning import clean_dataframe, format_indian
 PALETTE = ["#0f766e", "#f59e0b", "#2563eb", "#db2777", "#65a30d", "#7c3aed"]
 MONEY_HINTS = ("amount", "revenue", "sales", "total", "price", "value", "income", "cost")
 ID_HINTS = ("id", "code", "phone", "mobile", "pin", "zip", "year")
+RATING_HINTS = ("rating", "average", "score", "percent", "percentage", "rate")
+LABEL_HINTS = ("title", "name", "product", "item", "movie", "customer")
+LONG_TEXT_AVG = 60
 
 
 def _is_id_like(series: pd.Series, name: str) -> bool:
     lowered = name.lower()
     if any(hint == lowered or lowered.endswith("_" + hint) for hint in ID_HINTS):
         return True
-    return len(series) >= 10 and series.nunique(dropna=True) == len(series)
+    values = series.dropna()
+    if len(values) < 10 or values.nunique() != len(values):
+        return False
+    # All-unique alone does not make a measure an ID (revenue is often
+    # all-unique). Only consecutive integers look like generated IDs.
+    if not pd.api.types.is_integer_dtype(values):
+        return False
+    return int(values.max()) - int(values.min()) == len(values) - 1
 
 
 class Report:
@@ -48,17 +58,45 @@ class Report:
                 if pd.api.types.is_numeric_dtype(self.data[c])
                 and not _is_id_like(self.data[c], c)]
 
+    def _is_multi_value(self, col: str) -> bool:
+        values = self.data[col].dropna().astype(str)
+        if values.empty:
+            return False
+        return float(values.str.contains(r",\s|;\s", regex=True).mean()) >= 0.2
+
+    def category_counts(self, col: str) -> pd.Series:
+        """Value counts, splitting multi-value cells like 'Drama, Comedy'."""
+        values = self.data[col].dropna().astype(str)
+        if self._is_multi_value(col):
+            values = values.str.split(r",\s*|;\s*", regex=True).explode()
+            values = values[values.str.strip() != ""]
+        return values.value_counts()
+
     @property
     def category_columns(self) -> list[str]:
         cols = []
+        rows = max(len(self.data), 1)
         for c in self.data.columns:
             if pd.api.types.is_numeric_dtype(self.data[c]):
                 continue
             if pd.api.types.is_datetime64_any_dtype(self.data[c]):
                 continue
+            lowered = c.lower()
+            if "url" in lowered or "link" in lowered:
+                continue
+            values = self.data[c].dropna().astype(str)
+            if values.empty:
+                continue
+            if float(values.str.len().mean()) > LONG_TEXT_AVG:
+                continue
             unique = self.data[c].nunique(dropna=True)
-            if 1 < unique <= 30:
+            if unique <= 1:
+                continue
+            if unique <= 30 or self._is_multi_value(c) or unique / rows <= 0.5:
                 cols.append(c)
+        # Multi-value columns (e.g. Genre) usually carry the best story first.
+        cols.sort(key=lambda c: (not self._is_multi_value(c),
+                                 self.data[c].nunique(dropna=True)))
         return cols
 
     @property
@@ -94,13 +132,37 @@ class Report:
         if main:
             s = df[main].dropna()
             if not s.empty:
+                if any(h in main.lower() for h in RATING_HINTS):
+                    insights.append(
+                        f"Average {main} is {format_indian(s.mean())}, "
+                        f"ranging from {format_indian(s.min())} to {format_indian(s.max())}."
+                    )
+                else:
+                    insights.append(
+                        f"Total {main} is {format_indian(s.sum())}; "
+                        f"the average is {format_indian(s.mean())}, "
+                        f"ranging from {format_indian(s.min())} to {format_indian(s.max())}."
+                    )
+                label = next((c for c in df.columns
+                              if any(h in c.lower() for h in LABEL_HINTS)
+                              and not pd.api.types.is_numeric_dtype(df[c])), None)
+                if label:
+                    top_row = df.loc[s.idxmax()]
+                    insights.append(
+                        f"'{top_row[label]}' has the highest {main} "
+                        f"({format_indian(top_row[main])})."
+                    )
+        for col in self.numeric_columns:
+            if col == main or not any(h in col.lower() for h in RATING_HINTS):
+                continue
+            s = df[col].dropna()
+            if not s.empty:
                 insights.append(
-                    f"Total {main} is {format_indian(s.sum())}; "
-                    f"the average is {format_indian(s.mean())}, "
+                    f"Average {col} is {format_indian(s.mean())}, "
                     f"ranging from {format_indian(s.min())} to {format_indian(s.max())}."
                 )
         for col in self.category_columns[:2]:
-            counts = df[col].value_counts(dropna=True)
+            counts = self.category_counts(col)
             if not counts.empty:
                 top, count = counts.index[0], int(counts.iloc[0])
                 share = count / max(len(df), 1) * 100
@@ -110,12 +172,13 @@ class Report:
                 )
         if main and self.category_columns:
             col = self.category_columns[0]
-            grouped = df.groupby(col)[main].sum().sort_values(ascending=False)
-            if not grouped.empty:
-                insights.append(
-                    f"'{grouped.index[0]}' leads {col} by total {main} "
-                    f"({format_indian(grouped.iloc[0])})."
-                )
+            if not self._is_multi_value(col) and df[col].nunique(dropna=True) <= 30:
+                grouped = df.groupby(col)[main].sum().sort_values(ascending=False)
+                if not grouped.empty:
+                    insights.append(
+                        f"'{grouped.index[0]}' leads {col} by total {main} "
+                        f"({format_indian(grouped.iloc[0])})."
+                    )
         for col in self.date_columns[:1]:
             s = df[col].dropna()
             if not s.empty:
@@ -159,24 +222,26 @@ class Report:
         fig.tight_layout()
 
     def charts(self) -> list[tuple[str, Figure]]:
-        """Build up to four clean charts from the cleaned data."""
+        """Build up to five clean charts from the cleaned data."""
         df = self.data
         made: list[tuple[str, Figure]] = []
         main = self.main_numeric
 
-        if self.category_columns:
-            col = self.category_columns[0]
-            if main:
+        for index, col in enumerate(self.category_columns[:2]):
+            multi = self._is_multi_value(col)
+            high_card = df[col].nunique(dropna=True) > 30
+            if main and not multi and not high_card:
                 grouped = (df.groupby(col)[main].sum()
                            .sort_values(ascending=True).tail(10))
                 title = f"Total {main} by {col}"
                 xlabel = f"Total {main}"
             else:
-                grouped = df[col].value_counts().sort_values().tail(10)
-                title = f"Rows by {col}"
+                grouped = self.category_counts(col).sort_values().tail(10)
+                title = f"Top {col} values" if high_card or multi else f"Rows by {col}"
                 xlabel = "Rows"
             fig, ax = plt.subplots(figsize=(8, 4.6))
-            bars = ax.barh(grouped.index.astype(str), grouped.values, color=PALETTE[0])
+            bars = ax.barh(grouped.index.astype(str), grouped.values,
+                           color=PALETTE[index % len(PALETTE)])
             ax.bar_label(bars, labels=[format_indian(v) for v in grouped.values],
                          padding=4, fontsize=9)
             ax.set_title(title, fontsize=13, weight="bold", loc="left")
@@ -230,7 +295,7 @@ class Report:
             self._style(fig, ax)
             made.append((title, fig))
 
-        return made[:4]
+        return made[:5]
 
     def save_charts(self, folder: str | Path) -> list[Path]:
         folder = Path(folder)
@@ -245,6 +310,21 @@ class Report:
         return paths
 
     # -- exporters ------------------------------------------------------
+    def _preview_frame(self, rows: int) -> pd.DataFrame:
+        """First rows with long-text/URL columns hidden so tables stay readable."""
+        frame = self.data.head(rows).copy()
+        keep = []
+        for col in frame.columns:
+            lowered = col.lower()
+            if "url" in lowered or "link" in lowered:
+                continue
+            if not pd.api.types.is_numeric_dtype(frame[col]):
+                values = frame[col].dropna().astype(str)
+                if not values.empty and float(values.str.len().mean()) > LONG_TEXT_AVG:
+                    continue
+            keep.append(col)
+        return frame[keep] if len(keep) >= 2 else frame
+
     def save_excel(self, path: str | Path) -> Path:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -299,7 +379,7 @@ class Report:
                 pdf.savefig(chart, bbox_inches="tight")
                 plt.close(chart)
 
-            preview = self.data.head(15).copy()
+            preview = self._preview_frame(15)
             for col in preview.columns:
                 if pd.api.types.is_datetime64_any_dtype(preview[col]):
                     preview[col] = preview[col].dt.strftime("%d-%m-%Y")
@@ -308,6 +388,8 @@ class Report:
                         lambda v: format_indian(v) if pd.notna(v) else ""
                     )
             preview = preview.astype(object).where(preview.notna(), "")
+            preview = preview.map(lambda v: _truncate(v, 18))
+            preview.columns = [_truncate(c, 18) for c in preview.columns]
             fig, ax = plt.subplots(figsize=(11.69, 8.27))
             ax.axis("off")
             ax.set_title("Cleaned data preview (first 15 rows)",
@@ -316,7 +398,7 @@ class Report:
                              colLabels=list(preview.columns), loc="center",
                              cellLoc="left")
             table.auto_set_font_size(False)
-            table.set_fontsize(8)
+            table.set_fontsize(7.5)
             table.scale(1, 1.35)
             for (row, _col), cell in table.get_celld().items():
                 if row == 0:
@@ -342,7 +424,12 @@ class Report:
             )
         insights = "".join(f"<li>{html.escape(i)}</li>" for i in self.insights)
         cleaning = "".join(f"<li>{html.escape(i)}</li>" for i in self.cleaning_log)
-        preview = self.data.head(20).to_html(index=False, border=0, classes="data")
+        preview_frame = self._preview_frame(20)
+        for col in preview_frame.columns:
+            if not pd.api.types.is_numeric_dtype(preview_frame[col]):
+                preview_frame[col] = preview_frame[col].map(
+                    lambda v: _truncate(v, 60) if pd.notna(v) else v)
+        preview = preview_frame.to_html(index=False, border=0, classes="data")
         document = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>{html.escape(self.title)}</title>
@@ -351,7 +438,7 @@ body{{font-family:system-ui,Arial,sans-serif;max-width:920px;margin:40px auto;
 padding:0 20px;color:#111827}}h1{{color:#0f766e}}img{{max-width:100%}}
 table.data{{border-collapse:collapse;font-size:14px}}table.data th{{
 background:#0f766e;color:white;padding:8px;text-align:left}}
-table.data td{{border-bottom:1px solid #e5e7eb;padding:7px 8px}}
+table.data td{{border-bottom:1px solid #e5e7eb;padding:7px 8px;max-width:260px;overflow-wrap:anywhere}}
 footer{{color:#6b7280;font-style:italic;margin:32px 0}}
 </style></head><body>
 <h1>{html.escape(self.title)}</h1>
@@ -375,6 +462,11 @@ footer{{color:#6b7280;font-style:italic;margin:32px 0}}
         lines += ["", "_Messy sheet in. Neat report out._", ""]
         path.write_text("\n".join(lines), encoding="utf-8")
         return path
+
+
+def _truncate(value, limit: int = 28) -> str:
+    text = "" if value is None else str(value)
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
 def _wrap(text: str, width: int) -> str:

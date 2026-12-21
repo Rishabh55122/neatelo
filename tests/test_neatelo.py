@@ -78,6 +78,42 @@ class ReportTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 neatelo.analyze(Path(tmp) / "missing.csv")
 
+    def test_movies_like_gaps_fixed(self):
+        # v0.2: multi-value genres, high-cardinality language, rating insight,
+        # top-row insight, long-text preview truncation.
+        import pandas as pd
+
+        rows = []
+        for i in range(120):
+            rows.append({
+                "Title": f"Movie {i}",
+                "Overview": "A very long overview " * 12,
+                "Poster_Url": "https://example.com/posters/" + "x" * 60,
+                "Popularity": float(i + 1),
+                "Vote_Average": 5.0 + (i % 5),
+                "Original_Language": ["en", "ja", "es"][i % 3] if i < 90 else f"lang{i}",
+                "Genre": "Drama, Comedy" if i % 2 == 0 else "Action, Drama",
+            })
+        report = neatelo.analyze(pd.DataFrame(rows), title="Movies")
+        self.assertIn("Genre", report.category_columns)
+        self.assertIn("Original_Language", report.category_columns)
+        self.assertNotIn("Overview", report.category_columns)
+        self.assertNotIn("Poster_Url", report.category_columns)
+        self.assertEqual(report.category_counts("Genre").index[0], "Drama")
+        joined = " ".join(report.insights)
+        self.assertIn("most common Genre", joined)
+        self.assertIn("Average Vote_Average", joined)
+        self.assertIn("highest Popularity", joined)
+        titles = [t for t, _ in report.charts()]
+        self.assertTrue(any("Genre" in t for t in titles), titles)
+        with tempfile.TemporaryDirectory() as tmp:
+            html = report.save_html(Path(tmp) / "r.html").read_text(encoding="utf-8")
+            self.assertNotIn("Poster_Url", html)
+            self.assertNotIn("very long overview", html)
+            self.assertNotIn("x" * 60, html)
+            pdf = report.save_pdf(Path(tmp) / "r.pdf")
+            self.assertGreater(pdf.stat().st_size, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
