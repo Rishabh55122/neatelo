@@ -10,7 +10,20 @@ a client-ready report — in a few lines.
 Built for students, freelancers, analysts and small businesses who get
 messy sheets from clients and need a presentable report fast.
 
-## What's new in v0.2.1
+## What's new in v0.4
+
+- 12 core charts: `bar`, `barh`, `clustered_bar`, `stacked_bar`, `percent_stacked_bar`, `line`, `multiline`, `area`, `pie`, `donut`, `scatter`, `histogram` — each returns a Chart with `.show()`, `.save()` and `.data` (the calculated table behind it).
+- Themes: light, dark, corporate, minimal.
+- Shared calculation engine (`neatelo.calc`) and input validation with helpful errors.
+
+## What's new in v0.3
+
+- Smarter headline metric: age/year-type columns are never picked as the main number (points/revenue-style measures win).
+- Case variants merged: CRICKET/Cricket, F/Female, won/Yes counted as one category.
+- Outlier flags: negative and extreme values are called out in insights instead of silently averaged.
+- Wide-table preview fixed: first 10 columns shown readably, full data in the Excel export; long cleaning logs paginate instead of overlapping the footer.
+
+## What's new in v0.4.0
 
 - ISO dates (`YYYY-MM-DD`, with or without a time) are always read
   year-first — `2026-12-07` is 7 December — while other dates such as

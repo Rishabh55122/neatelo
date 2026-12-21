@@ -140,3 +140,25 @@ class ReportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SportsGapsTest(unittest.TestCase):
+    def test_v03_fixes(self):
+        import pandas as pd
+        rows = []
+        for i in range(60):
+            rows.append({
+                "athlete_name": f"Player {i}", "age": str(20 + i % 15),
+                "points_scored": str(50 + i), "gender": ["Female", "FEMALE", "F", "Male", "m"][i % 5],
+                "sport": ["Cricket", "CRICKET", "Tennis"][i % 3],
+                "win": ["Yes", "won", "No", "lost"][i % 4],
+                "performance_rating": "11.5" if i == 0 else "7.0",
+            })
+        rows[1]["age"] = "-5"
+        report = neatelo.analyze(pd.DataFrame(rows))
+        self.assertEqual(report.main_numeric, "points_scored")
+        self.assertEqual(set(report.data["gender"].dropna()), {"Female", "Male"})
+        self.assertEqual(set(report.data["sport"].dropna()), {"Cricket", "Tennis"})
+        self.assertEqual(set(report.data["win"].dropna()), {"Yes", "No"})
+        self.assertTrue(any("Check age" in x for x in report.insights))
+        self.assertLessEqual(len(report._preview_frame(5).columns), 10)

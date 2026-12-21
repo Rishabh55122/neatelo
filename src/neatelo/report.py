@@ -21,8 +21,12 @@ from .cleaning import clean_dataframe, format_indian
 PALETTE = ["#0f766e", "#f59e0b", "#2563eb", "#db2777", "#65a30d", "#7c3aed"]
 MONEY_HINTS = ("amount", "revenue", "sales", "total", "price", "value", "income", "cost")
 ID_HINTS = ("id", "code", "phone", "mobile", "pin", "zip", "year")
-RATING_HINTS = ("rating", "average", "score", "percent", "percentage", "rate")
+RATING_HINTS = ("rating", "average", "percent", "percentage", "rate")
 LABEL_HINTS = ("title", "name", "product", "item", "movie", "customer")
+# Demographic/descriptor numbers make nonsense headlines ("Total age").
+DEMOGRAPHIC_HINTS = ("age", "birth", "year", "height", "rank", "latitude", "longitude")
+MEASURE_HINTS = ("points", "goals", "revenue", "sales", "amount", "quantity",
+                 "units", "orders", "views", "downloads", "votes", "count")
 LONG_TEXT_AVG = 60
 
 
@@ -109,9 +113,17 @@ class Report:
         cols = self.numeric_columns
         if not cols:
             return None
+        for hints in (MONEY_HINTS, MEASURE_HINTS):
+            for col in cols:
+                if any(hint in col.lower() for hint in hints):
+                    return col
         for col in cols:
-            if any(hint in col.lower() for hint in MONEY_HINTS):
-                return col
+            lowered = col.lower()
+            if any(hint in lowered for hint in DEMOGRAPHIC_HINTS):
+                continue
+            if any(hint in lowered for hint in RATING_HINTS):
+                continue
+            return col
         return cols[0]
 
     # -- insights -------------------------------------------------------
@@ -185,6 +197,28 @@ class Report:
                 insights.append(
                     f"{col} runs from {s.min():%d %b %Y} to {s.max():%d %b %Y}."
                 )
+        flagged = 0
+        for col in self.numeric_columns:
+            if flagged >= 3:
+                break
+            s = df[col].dropna()
+            if len(s) < 20:
+                continue
+            q1, q3 = s.quantile(0.25), s.quantile(0.75)
+            iqr = q3 - q1
+            extreme = int(((s < q1 - 3 * iqr) | (s > q3 + 3 * iqr)).sum()) if iqr else 0
+            negatives = int((s < 0).sum())
+            if extreme or negatives:
+                parts = []
+                if negatives:
+                    parts.append(f"{negatives} negative value(s)")
+                if extreme:
+                    parts.append(f"{extreme} extreme outlier(s)")
+                insights.append(
+                    f"Check {col}: {' and '.join(parts)} "
+                    f"(range {format_indian(s.min())} to {format_indian(s.max())})."
+                )
+                flagged += 1
         if len(self.numeric_columns) >= 2 and len(df) >= 5:
             corr = df[self.numeric_columns].corr(numeric_only=True)
             best: tuple[float, str, str] | None = None
@@ -256,7 +290,10 @@ class Report:
             if not series.empty:
                 span_days = (series.index.max() - series.index.min()).days
                 freq = "ME" if span_days > 120 else ("W" if span_days > 45 else "D")
-                trend = series.resample(freq).sum()
+                try:
+                    trend = series.resample(freq).sum()
+                except ValueError:  # pandas < 2.2 uses "M" for month-end
+                    trend = series.resample("M").sum()
                 fig, ax = plt.subplots(figsize=(8, 4.2))
                 ax.plot(trend.index, trend.values, color=PALETTE[0], linewidth=2.4,
                         marker="o", markersize=4)
@@ -323,7 +360,9 @@ class Report:
                 if not values.empty and float(values.str.len().mean()) > LONG_TEXT_AVG:
                     continue
             keep.append(col)
-        return frame[keep] if len(keep) >= 2 else frame
+        frame = frame[keep] if len(keep) >= 2 else frame
+        # Wide tables overlap in PDF; show first 10 columns, rest in Excel.
+        return frame.iloc[:, :10]
 
     def save_excel(self, path: str | Path) -> Path:
         path = Path(path)
@@ -360,6 +399,9 @@ class Report:
             fig.text(0.08, y, "Key insights", fontsize=14, weight="bold")
             y -= 0.03
             for item in self.insights:
+                if y < 0.12:
+                    pdf.savefig(fig); plt.close(fig)
+                    fig = plt.figure(figsize=(8.27, 11.69)); fig.patch.set_facecolor("white"); y = 0.94
                 wrapped = _wrap(item, 92)
                 fig.text(0.10, y, "•  " + wrapped, fontsize=10.5, va="top")
                 y -= 0.022 * (wrapped.count("\n") + 1) + 0.012
@@ -367,6 +409,9 @@ class Report:
             fig.text(0.08, y, "Cleaning done", fontsize=14, weight="bold")
             y -= 0.03
             for item in self.cleaning_log:
+                if y < 0.12:
+                    pdf.savefig(fig); plt.close(fig)
+                    fig = plt.figure(figsize=(8.27, 11.69)); fig.patch.set_facecolor("white"); y = 0.94
                 wrapped = _wrap(item, 92)
                 fig.text(0.10, y, "•  " + wrapped, fontsize=10.5, va="top")
                 y -= 0.022 * (wrapped.count("\n") + 1) + 0.012

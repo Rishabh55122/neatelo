@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-MISSING_WORDS = {"", "na", "n/a", "null", "none", "nan", "-", "--", "?"}
+MISSING_WORDS = {"", "na", "n/a", "null", "none", "nan", "-", "--", "?", "unknown"}
 CURRENCY_RE = re.compile(r"(?i)(?:₹|rs\.?|inr|\$|€|£)")
 DATE_HINTS = ("date", "time", "day", "month", "year", "dob", "created", "updated")
 # Year-first (ISO-style) dates must never go through day-first parsing:
@@ -143,6 +143,47 @@ def _try_dates(series: pd.Series, column: str) -> pd.Series | None:
     return parsed
 
 
+SYNONYMS = {
+    ("gender", "sex"): {"f": "Female", "female": "Female", "m": "Male", "male": "Male",
+                        "other": "Other", "other/na": "Other"},
+    ("win", "result", "outcome"): {"y": "Yes", "yes": "Yes", "won": "Yes", "w": "Yes",
+                                   "true": "Yes", "1": "Yes", "n": "No", "no": "No",
+                                   "lost": "No", "l": "No", "false": "No", "0": "No",
+                                   "draw": "Draw", "drawn": "Draw", "tie": "Draw"},
+}
+
+
+def _normalise_categories(data: pd.DataFrame, log: list[str]) -> pd.DataFrame:
+    """Merge case variants (CRICKET/Cricket) and known synonyms (F/Female)."""
+    for col in data.columns:
+        if not _is_text(data[col]) or data[col].nunique(dropna=True) > 60:
+            continue
+        values = data[col].dropna().astype(str)
+        if values.empty or float(values.str.len().mean()) > 40:
+            continue
+        synonyms: dict[str, str] = {}
+        for hints, mapping in SYNONYMS.items():
+            if any(hint in col.lower() for hint in hints):
+                synonyms = mapping
+        canonical: dict[str, str] = {}
+        for key, group in values.groupby(values.str.casefold()):
+            canonical[key] = synonyms.get(key, group.value_counts().index[0])
+        changed = 0
+        def fix(v):
+            nonlocal changed
+            if not isinstance(v, str):
+                return v
+            new = canonical.get(v.casefold(), v)
+            if new != v:
+                changed += 1
+            return new
+        data[col] = data[col].map(fix)
+        if changed:
+            log.append(f"Merged {changed} spelling/case variant(s) in '{col}' "
+                       "(e.g. CRICKET/Cricket counted as one).")
+    return data
+
+
 def clean_dataframe(df: pd.DataFrame) -> CleaningResult:
     """Clean a messy DataFrame and return it with a human-readable log."""
     log: list[str] = []
@@ -188,6 +229,8 @@ def clean_dataframe(df: pd.DataFrame) -> CleaningResult:
                     "(ISO YYYY-MM-DD kept year-first; other dates day-first, "
                     "e.g. DD-MM-YYYY)."
                 )
+
+    data = _normalise_categories(data, log)
 
     before = len(data)
     data = data.drop_duplicates().reset_index(drop=True)
