@@ -10,6 +10,21 @@ a client-ready report — in a few lines.
 Built for students, freelancers, analysts and small businesses who get
 messy sheets from clients and need a presentable report fast.
 
+## What's new in v0.5
+
+- **9 analytical tables**, one API like charts: `data_table`,
+  `pivot_table`, `crosstab`, `ranking_table`, `describe_table`,
+  `data_quality_table`, `kpi_table`, `variance_table`, `abc_table`.
+  Each returns a `Table` with `.data`, `.show()`, `.to_excel()`,
+  `.to_csv()`, `.to_html()`.
+- **Business KPIs** in `nt.calc`: conversion/retention/churn rates,
+  average order value, CAC, target achievement, gross margin.
+
+```python
+nt.ranking_table(df, "sport", "points_scored").show()
+nt.kpi_table({"Revenue": (650000, 620000)}).to_excel("kpis.xlsx")
+```
+
 ## What's new in v0.4.2
 
 - `chart.show()` now renders inline in Google Colab/Jupyter (found by
