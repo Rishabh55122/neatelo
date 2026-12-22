@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neatelo documentation</title>
+<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1a1a1a;line-height:1.6}
+header{background:#0f3b3a;color:#fff;padding:14px 24px}header a{color:#bfe3e0;margin-right:16px;text-decoration:none}
+main{max-width:860px;margin:0 auto;padding:24px}pre{background:#f4f6f6;padding:14px;border-radius:8px;overflow:auto}
+code{font-family:Consolas,monospace}h1{margin-bottom:4px}h2{border-bottom:1px solid #ddd;padding-bottom:6px;margin-top:36px}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px;text-align:left}.sig{background:#eef5f5;padding:8px 12px;border-radius:6px}</style></head>
+<body><header><strong>Neatelo 0.5.1</strong> &nbsp;<a href="#tutorial">Tutorial</a><a href="#reference">Library reference</a><a href="https://pypi.org/project/neatelo/">PyPI</a><a href="https://github.com/Rishabh55122/neatelo">GitHub</a></header>
+<main>
+<h1>Neatelo documentation</h1>
+<p><em>Messy sheet in. Neat report out.</em> Neatelo is a Python library (pandas + Matplotlib) that cleans messy Excel/CSV data and turns it into plain-English insights, charts, analytical tables and a client-ready report, in a few lines. MIT licence. Python 3.10-3.13.</p>
+<h2 id="tutorial">Tutorial</h2>
+<h3>1. Installation</h3>
+<pre>pip install neatelo
+pip install --upgrade neatelo   # upgrade</pre>
+<p>Dependencies (<code>pandas</code>, <code>matplotlib</code>, <code>openpyxl</code>) install automatically. In Google Colab or Jupyter: <code>!pip install -q --upgrade neatelo</code>.</p>
+<h3>2. Quick start</h3>
+<pre>import neatelo as nt
+
+report = nt.analyze("sales.xlsx")      # .csv, .tsv, .xlsx, .xlsm or a DataFrame
+print(report.summary())                # plain-English insights
+report.save_pdf("sales-report.pdf")    # client-ready PDF
+report.save_excel("sales-cleaned.xlsx")</pre>
+<p>The core workflow is <strong>analyze, summary, save</strong>. <code>analyze()</code> removes empty and duplicate rows, tidies column names, trims text, converts missing-value words (NA, null, unknown), Indian currency, percentages and day-first dates (ISO dates stay year-first), and merges case/synonym variants (F/Female, won/Yes). Every fix is recorded in <code>report.cleaning_log</code>. Numbers print in Indian format.</p>
+<h3>3. Charts</h3>
+<pre>df = report.data
+nt.barh(df, "sport", "points_scored").show()            # inline in Colab/Jupyter
+chart = nt.donut(df, "gender")
+chart.save("gender.png")
+report.add_charts([chart]).save_pdf("full-report.pdf")  # custom charts inside the PDF</pre>
+<p>Every chart returns a <code>Chart</code> with <code>.show()</code>, <code>.save(path)</code> and <code>.data</code>. Themes: light, dark, corporate, minimal.</p>
+<h3>4. Tables and KPIs</h3>
+<pre>nt.ranking_table(df, "sport", "points_scored").show()
+nt.pivot_table(df, "sport", "gender", "points_scored")
+nt.kpi_table({"Total points": (85959, 80000)})
+nt.calc.conversion_rate(25, 100)   # 25.0</pre>
+<p>Every table returns a <code>Table</code> with <code>.data</code>, <code>.show()</code>, <code>.to_excel()</code>, <code>.to_csv()</code> and <code>.to_html()</code>.</p>
+<h3>5. Command line</h3>
+<pre>neatelo sales.xlsx --html --excel --charts --title "Sales Report"</pre>
+<h2 id="reference">Library reference</h2>
+<h3>Reports</h3>
+<p class="sig"><code>neatelo.analyze(source, title=None)</code></p>
+<p>Clean <em>source</em> (path or DataFrame) and return a <code>Report</code>: <code>.data</code>, <code>.insights</code>, <code>.cleaning_log</code>, <code>.summary()</code>, <code>.save_pdf()</code>, <code>.save_html()</code>, <code>.save_excel()</code>, <code>.save_markdown()</code>, <code>.save_charts()</code>, <code>.add_chart()</code>, <code>.add_charts()</code>. Also <code>neatelo.clean_dataframe(df)</code> and <code>neatelo.format_indian(value)</code>.</p>
+<h3>Charts</h3>
+<table><tr><th>Function</th><th>Use</th></tr>
+<tr><td><code>bar / barh</code></td><td>Category totals (counts rows when y omitted)</td></tr>
+<tr><td><code>clustered_bar / stacked_bar / percent_stacked_bar</code></td><td>Grouped categories with hue</td></tr>
+<tr><td><code>line / multiline / area</code></td><td>Time series; freq, moving average, cumulative</td></tr>
+<tr><td><code>pie / donut</code></td><td>Share of total; small slices grouped as Other</td></tr>
+<tr><td><code>scatter</code></td><td>Two numeric columns, trendline + correlation</td></tr>
+<tr><td><code>histogram</code></td><td>Distribution with bin counts and shares</td></tr></table>
+<p>Common options: <code>agg</code> (sum, mean, median, count, nunique, min, max, std, var), <code>title</code>, <code>theme</code>, <code>sort</code>, <code>top</code>.</p>
+<h3>Tables</h3>
+<table><tr><th>Function</th><th>Use</th></tr>
+<tr><td><code>data_table</code></td><td>Pick columns, sort, limit rows</td></tr>
+<tr><td><code>pivot_table / crosstab</code></td><td>Two-way totals; counts or percentages</td></tr>
+<tr><td><code>ranking_table</code></td><td>Rank, value, share %, cumulative %</td></tr>
+<tr><td><code>describe_table / data_quality_table</code></td><td>Statistics; missing/unique/outliers per column</td></tr>
+<tr><td><code>kpi_table / variance_table</code></td><td>Actual vs target, achievement %, status</td></tr>
+<tr><td><code>abc_table</code></td><td>ABC classes by cumulative share (80/95%)</td></tr></table>
+<h3>Calculation engine (neatelo.calc)</h3>
+<p>Aggregation: <code>aggregate</code>, <code>group_aggregate</code>, <code>percentage_share</code>, <code>top_n</code>. Growth: <code>absolute_change</code>, <code>percentage_change</code>, <code>cagr</code>. Statistics: <code>describe_series</code>, <code>correlation</code>, <code>outliers_iqr</code>, <code>z_scores</code>. KPIs: <code>conversion_rate</code>, <code>retention_rate</code>, <code>churn_rate</code>, <code>average_order_value</code>, <code>customer_acquisition_cost</code>, <code>target_achievement</code>, <code>gross_margin</code>. Zero denominators return <code>None</code>, never infinity. Invalid input raises <code>neatelo.NeateloError</code> naming the missing column. Input DataFrames are never mutated.</p>
+<h2>Support</h2>
+<p>Questions and bugs: <a href="https://github.com/Rishabh55122/neatelo/issues">GitHub Issues</a> and <a href="https://github.com/Rishabh55122/neatelo/discussions">Discussions</a>. Full usage guide: <a href="https://github.com/Rishabh55122/neatelo/blob/main/docs/USAGE.md">docs/USAGE.md</a>.</p>
+</main></body></html>

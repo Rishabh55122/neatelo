@@ -1,6 +1,6 @@
 # Neatelo — Official Usage Guide
 
-**Version 0.4.2** · Messy sheet in. Neat report out.
+**Version 0.5.1** · Messy sheet in. Neat report out.
 
 Neatelo is a Python library (pandas + Matplotlib) that cleans messy
 Excel/CSV data and turns it into plain-English insights, charts and a
@@ -303,3 +303,27 @@ Key insights produced:
 - Discussions: https://github.com/Rishabh55122/neatelo/discussions
 
 *Neatelo — Messy sheet in. Neat report out.*
+
+
+---
+
+## 9. Tables and KPIs (v0.5)
+
+Nine analytical tables share the chart API and return a `Table` object
+with `.data`, `.show()`, `.to_excel()`, `.to_csv()` and `.to_html()`:
+
+```python
+nt.ranking_table(df, "sport", "points_scored").show()
+nt.pivot_table(df, "sport", "gender", "points_scored")
+nt.crosstab(df, "sport", "gender", normalize="row")
+nt.abc_table(df, "country", "points_scored")
+nt.data_quality_table(df)
+nt.kpi_table({"Total points": (85959, 80000)})
+```
+
+Business KPIs live in `nt.calc`: `conversion_rate`, `retention_rate`,
+`churn_rate`, `average_order_value`, `customer_acquisition_cost`,
+`target_achievement`, `gross_margin`. All return `None` instead of
+infinity when a denominator is zero.
+
+Full tutorial and library reference: https://rishabh55122.github.io/neatelo/

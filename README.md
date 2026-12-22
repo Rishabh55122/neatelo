@@ -10,6 +10,12 @@ a client-ready report — in a few lines.
 Built for students, freelancers, analysts and small businesses who get
 messy sheets from clients and need a presentable report fast.
 
+**Documentation:** https://rishabh55122.github.io/neatelo/ · [Usage guide](docs/USAGE.md)
+
+## What's new in v0.5.1
+
+- Official documentation site (tutorial + library reference) on GitHub Pages; usage guide updated for tables and KPIs. No code changes.
+
 ## What's new in v0.5
 
 - **9 analytical tables**, one API like charts: `data_table`,

@@ -16,7 +16,7 @@ from .tables import (Table, abc_table, crosstab, data_quality_table,
                      data_table, describe_table, kpi_table, pivot_table,
                      ranking_table, variance_table)
 
-__version__ = "0.5.0"
+__version__ = "0.5.1"
 __all__ = ["analyze", "clean_dataframe", "format_indian", "Report", "calc",
            "NeateloError", "Chart", "bar", "barh", "clustered_bar",
            "stacked_bar", "percent_stacked_bar", "line", "multiline", "area",
