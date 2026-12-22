@@ -327,3 +327,52 @@ Business KPIs live in `nt.calc`: `conversion_rate`, `retention_rate`,
 infinity when a denominator is zero.
 
 Full tutorial and library reference: https://rishabh55122.github.io/neatelo/
+
+
+## 10. Complete function list
+
+- `nt.analyze(source, title: str | None = None) -> Report` — Clean a messy file/DataFrame and build a full Report (insights, charts, exports). Start here.
+- `nt.clean_dataframe(df: pd.DataFrame) -> CleaningResult` — Clean only: returns cleaned DataFrame + cleaning log, no report.
+- `nt.format_indian(value: float) -> str` — Format a number Indian style, e.g. 125000 -> 1,25,000.
+- `nt.bar(data, x: str, y: str | None = None, agg: str = sum, *, title: str | None = None, theme: str = light, sort: str = descending, top: int | None = None, show_values: bool = True) -> Chart` — Vertical bars: total (or agg) of y per x category; counts rows if y omitted.
+- `nt.barh(data, x: str, y: str | None = None, agg: str = sum, *, title: str | None = None, theme: str = light, sort: str = descending, top: int | None = None, show_values: bool = True) -> Chart` — Horizontal bars, best for long category names.
+- `nt.clustered_bar(data, x: str, y: str | None, hue: str, agg: str = sum, *, title: str | None = None, theme: str = light) -> Chart` — Side-by-side bars split by hue group.
+- `nt.stacked_bar(data, x: str, y: str | None, hue: str, agg: str = sum, *, title: str | None = None, theme: str = light, percent: bool = False) -> Chart` — Stacked bars split by hue group.
+- `nt.percent_stacked_bar(data, x: str, y: str | None, hue: str, agg: str = sum, **kwargs) -> Chart` — Stacked bars normalised to 100% per category.
+- `nt.line(data, x: str, y: str | None = None, agg: str = sum, *, freq: str | None = None, moving_average: int | None = None, title: str | None = None, theme: str = light) -> Chart` — Trend over time; freq resamples (D/W/ME), moving_average smooths.
+- `nt.multiline(data, x: str, y: str, hue: str, agg: str = sum, *, freq: str | None = None, title: str | None = None, theme: str = light) -> Chart` — One line per hue group over time.
+- `nt.area(data, x: str, y: str | None = None, agg: str = sum, *, freq: str | None = None, cumulative: bool = False, title: str | None = None, theme: str = light) -> Chart` — Filled trend; cumulative=True shows running total.
+- `nt.pie(data, x: str, y: str | None = None, agg: str = sum, *, title: str | None = None, theme: str = light, top: int = 8) -> Chart` — Share of total; slices beyond top grouped as Other.
+- `nt.donut(data, x: str, y: str | None = None, agg: str = sum, *, title: str | None = None, theme: str = light, top: int = 8) -> Chart` — Pie with centre total KPI.
+- `nt.scatter(data, x: str, y: str, hue: str | None = None, *, trendline: bool = True, title: str | None = None, theme: str = light) -> Chart` — Two numeric columns with trendline and correlation.
+- `nt.histogram(data, x: str, bins: int | str = auto, *, title: str | None = None, theme: str = light) -> Chart` — Distribution of a numeric column (bin counts + shares).
+- `nt.data_table(data, columns=None, *, title=None, sort_by=None, ascending=False, top=None) -> Table` — Pick columns, sort and limit rows.
+- `nt.pivot_table(data, index, columns, values=None, agg=sum, *, title=None, totals=True) -> Table` — Two-way totals (index x columns) with optional totals.
+- `nt.crosstab(data, rows, columns, *, normalize=None, title=None) -> Table` — Counts or row/column/all percentages between two categories.
+- `nt.ranking_table(data, by, column=None, agg=sum, *, title=None, top=10) -> Table` — Rank groups by value with share % and cumulative %.
+- `nt.describe_table(data, columns=None, *, title=None) -> Table` — Mean, median, quartiles, skewness etc. per numeric column.
+- `nt.data_quality_table(data, *, title=None) -> Table` — Missing, unique, outliers, min/max per column.
+- `nt.kpi_table(kpis: dict, *, title=None) -> Table` — KPI values vs targets with achievement % and status.
+- `nt.variance_table(data, label, actual, target, *, title=None) -> Table` — Actual vs target variance and variance % per label.
+- `nt.abc_table(data, by, column, *, title=None) -> Table` — ABC classes by cumulative share (A to ~80%, B to ~95%, C rest).
+
+Calculation engine:
+
+- `nt.calc.aggregate(data, column: str, agg: str = sum) -> float` — One aggregation (sum/mean/...) of a column.
+- `nt.calc.group_aggregate(data, by, column: str | None = None, agg: str = sum, sort: str | None = descending, top: int | None = None) -> pd.DataFrame` — Aggregate a column per group, sorted.
+- `nt.calc.percentage_share(values) -> pd.Series` — Each value as % of total (zero-safe).
+- `nt.calc.top_n(data, by, column: str, n: int = 10, agg: str = sum, ascending: bool = False) -> pd.DataFrame` — Top N groups by aggregated value.
+- `nt.calc.absolute_change(current: float, previous: float) -> float` — current - previous.
+- `nt.calc.percentage_change(current: float, previous: float) -> float | None` — % change vs previous; None if previous is 0.
+- `nt.calc.cagr(beginning: float, ending: float, years: float) -> float | None` — Compound annual growth rate %.
+- `nt.calc.describe_series(values) -> dict` — Full statistics dict for one series.
+- `nt.calc.correlation(data, x: str, y: str, method: str = pearson) -> float | None` — Pearson/Spearman/Kendall correlation; None if undefined.
+- `nt.calc.outliers_iqr(values, factor: float = 1.5) -> dict` — IQR bounds + outlier count/values.
+- `nt.calc.z_scores(values) -> pd.Series` — Standardised scores; constant series gives zeros.
+- `nt.calc.conversion_rate(converted: float, total: float) -> float | None` — converted/total as %.
+- `nt.calc.retention_rate(retained: float, starting: float) -> float | None` — retained/starting as %.
+- `nt.calc.churn_rate(churned: float, starting: float) -> float | None` — churned/starting as %.
+- `nt.calc.average_order_value(revenue: float, orders: float) -> float | None` — revenue/orders.
+- `nt.calc.customer_acquisition_cost(spend: float, new_customers: float) -> float | None` — spend/new customers.
+- `nt.calc.target_achievement(actual: float, target: float) -> float | None` — actual/target as %.
+- `nt.calc.gross_margin(revenue: float, cost: float) -> float | None` — (revenue-cost)/revenue as %.
