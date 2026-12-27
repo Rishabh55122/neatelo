@@ -1,6 +1,6 @@
 # Neatelo — Official Usage Guide
 
-**Version 0.5.1** · Messy sheet in. Neat report out.
+**Version 0.6.0** · Messy sheet in. Neat report out.
 
 Neatelo is a Python library (pandas + Matplotlib) that cleans messy
 Excel/CSV data and turns it into plain-English insights, charts and a
@@ -147,7 +147,7 @@ One chart at a time also works: `report.add_chart(chart)`.
 
 ---
 
-## 6. Charts (12 core charts, one API)
+## 6. Charts (30 charts, one API)
 
 Every chart function takes data (DataFrame, Series, dict, list or array),
 validates it, calculates through the shared engine, and returns a
@@ -184,6 +184,38 @@ Common options on every chart: `title=`, `theme=`.
 - `freq` for time charts: `"D"` daily, `"W"` weekly, `"ME"` monthly,
   `"QE"` quarterly, `"YE"` yearly.
 - Pie/donut reject negative values with a clear error.
+
+### Statistical charts (v0.6)
+
+Same Chart API, themes included. `chart.data` always holds the calculated table.
+
+| Function | Use |
+|---|---|
+| `nt.boxplot(data, x, by=None)` | Distribution summary (median, quartiles, outliers) per group |
+| `nt.violin(data, x, by=None)` | Distribution shape per group |
+| `nt.density(data, x, by=None)` | Smooth density curve (KDE) per group |
+| `nt.correlation_heatmap(data, columns=None)` | Correlation matrix heatmap of numeric columns |
+| `nt.pairplot(data, columns=None)` | Scatter matrix + histograms (max 5 columns) |
+| `nt.bubble(data, x, y, size, hue=None)` | Scatter with bubble size as third number |
+| `nt.lollipop(data, x, y=None)` | Ranked categories, cleaner than bars |
+| `nt.dumbbell(data, x, start, end)` | Before/after change per category |
+| `nt.dotplot(data, x, y=None)` | Ranked dots per category |
+| `nt.pareto(data, x, y=None)` | Bars + cumulative % line (80/20) |
+| `nt.funnel(data, x, y=None)` | Stage conversion funnel |
+| `nt.gauge(value, target)` | Single KPI vs target |
+| `nt.bullet(data, x, actual, target)` | Actual bar inside target bar per category |
+| `nt.waterfall(data, x, y)` | Running-total bridge of gains/losses |
+| `nt.combo(data, x, bar_y, line_y)` | Bars + line on second axis |
+| `nt.radar(data, x, y, hue=None)` | Multi-category profile comparison |
+| `nt.sparkline(data, x, y=None)` | Small trend line with last value |
+| `nt.calendar_heatmap(data, date, y=None)` | Daily values as week x weekday heatmap |
+
+```python
+nt.boxplot(df, "points_scored", by="sport").show()
+nt.correlation_heatmap(df)
+nt.pareto(df, "sport", "points_scored")
+nt.gauge(85959, 80000, label="Total points")
+```
 
 ### Themes
 
@@ -288,6 +320,9 @@ Key insights produced:
 
 ## 11. Version history (summary)
 
+- **v0.6.0** — 18 statistical/distribution charts (30 chart types total).
+- **v0.5.1** — documentation site on GitHub Pages.
+- **v0.5.0** — 9 analytical tables + business KPIs.
 - **v0.4.2** — `chart.show()` renders inline in Colab/Jupyter.
 - **v0.4.1** — `report.add_chart/add_charts`; cleaning log shows the
   actual merged pair.
@@ -355,6 +390,25 @@ Full tutorial and library reference: https://rishabh55122.github.io/neatelo/
 - `nt.kpi_table(kpis: dict, *, title=None) -> Table` — KPI values vs targets with achievement % and status.
 - `nt.variance_table(data, label, actual, target, *, title=None) -> Table` — Actual vs target variance and variance % per label.
 - `nt.abc_table(data, by, column, *, title=None) -> Table` — ABC classes by cumulative share (A to ~80%, B to ~95%, C rest).
+
+- `nt.boxplot(data, x, by=None, *, title=None, theme=light) -> Chart` — Distribution summary (median, quartiles, outliers) per group.
+- `nt.violin(data, x, by=None, *, title=None, theme=light) -> Chart` — Distribution shape per group.
+- `nt.density(data, x, by=None, *, title=None, theme=light) -> Chart` — Smooth density curve (KDE) per group.
+- `nt.correlation_heatmap(data, columns=None, *, title=None, theme=light) -> Chart` — Correlation matrix heatmap of numeric columns.
+- `nt.pairplot(data, columns=None, *, title=None, theme=light) -> Chart` — Scatter matrix + histograms (max 5 columns).
+- `nt.bubble(data, x, y, size, hue=None, *, title=None, theme=light) -> Chart` — Scatter with bubble size as third number.
+- `nt.lollipop(data, x, y=None, *, title=None, theme=light) -> Chart` — Ranked categories, cleaner than bars.
+- `nt.dumbbell(data, x, start, end, *, title=None, theme=light) -> Chart` — Before/after change per category.
+- `nt.dotplot(data, x, y=None, *, title=None, theme=light) -> Chart` — Ranked dots per category.
+- `nt.pareto(data, x, y=None, *, title=None, theme=light) -> Chart` — Bars + cumulative % line (80/20).
+- `nt.funnel(data, x, y=None, *, title=None, theme=light) -> Chart` — Stage conversion funnel.
+- `nt.gauge(value, target, *, label=Value, title=None, theme=light) -> Chart` — Single KPI vs target.
+- `nt.bullet(data, x, actual, target, *, title=None, theme=light) -> Chart` — Actual bar inside target bar per category.
+- `nt.waterfall(data, x, y, *, title=None, theme=light) -> Chart` — Running-total bridge of gains/losses.
+- `nt.combo(data, x, bar_y, line_y, *, title=None, theme=light) -> Chart` — Bars + line on second axis.
+- `nt.radar(data, x, y, hue=None, *, title=None, theme=light) -> Chart` — Multi-category profile comparison.
+- `nt.sparkline(data, x, y=None, *, title=None, theme=light) -> Chart` — Small trend line with last value.
+- `nt.calendar_heatmap(data, date, y=None, *, title=None, theme=light) -> Chart` — Daily values as week x weekday heatmap.
 
 Calculation engine:
 
