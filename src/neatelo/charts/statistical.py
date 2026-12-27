@@ -34,7 +34,10 @@ def boxplot(data, x, by=None, *, title=None, theme="light"):
     th = get_theme(theme); _, groups = _groups(data, x, by)
     title = title or f"Distribution of {x}" + (f" by {by}" if by else "")
     fig, ax = _new_fig(th, title)
-    bp = ax.boxplot([s for _, s in groups], patch_artist=True, labels=[n for n, _ in groups])
+    try:
+        bp = ax.boxplot([s for _, s in groups], patch_artist=True, tick_labels=[n for n, _ in groups])
+    except TypeError:  # matplotlib < 3.9
+        bp = ax.boxplot([s for _, s in groups], patch_artist=True, labels=[n for n, _ in groups])
     for i, patch in enumerate(bp["boxes"]):
         patch.set_facecolor(th.palette[i % len(th.palette)]); patch.set_alpha(0.75)
     ax.set_ylabel(x); plt.setp(ax.get_xticklabels(), rotation=30, ha="right")
