@@ -6,7 +6,7 @@ and exports a client-ready report.
 """
 
 from . import calculations as calc
-from .charts import (Chart, area, bar, barh, clustered_bar, donut, histogram,
+from .charts import (boxplot, violin, density, correlation_heatmap, pairplot, bubble, lollipop, dumbbell, dotplot, pareto, funnel, gauge, bullet, waterfall, combo, radar, sparkline, calendar_heatmap, Chart, area, bar, barh, clustered_bar, donut, histogram,
                      line, multiline, percent_stacked_bar, pie, scatter,
                      stacked_bar)
 from .cleaning import clean_dataframe, format_indian
@@ -16,11 +16,11 @@ from .tables import (Table, abc_table, crosstab, data_quality_table,
                      data_table, describe_table, kpi_table, pivot_table,
                      ranking_table, variance_table)
 
-__version__ = "0.5.1"
+__version__ = "0.6.0"
 __all__ = ["analyze", "clean_dataframe", "format_indian", "Report", "calc",
            "NeateloError", "Chart", "bar", "barh", "clustered_bar",
            "stacked_bar", "percent_stacked_bar", "line", "multiline", "area",
            "pie", "donut", "scatter", "histogram", "Table", "data_table",
            "pivot_table", "crosstab", "ranking_table", "describe_table",
            "data_quality_table", "kpi_table", "variance_table", "abc_table",
-           "__version__"]
+           'boxplot', 'violin', 'density', 'correlation_heatmap', 'pairplot', 'bubble', 'lollipop', 'dumbbell', 'dotplot', 'pareto', 'funnel', 'gauge', 'bullet', 'waterfall', 'combo', 'radar', 'sparkline', 'calendar_heatmap', "__version__"]

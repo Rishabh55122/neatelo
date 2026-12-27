@@ -12,6 +12,10 @@ messy sheets from clients and need a presentable report fast.
 
 **Documentation:** https://rishabh55122.github.io/neatelo/ · [Usage guide](docs/USAGE.md)
 
+## What's new in v0.6
+
+- 18 statistical/distribution charts: boxplot, violin, density, correlation_heatmap, pairplot, bubble, lollipop, dumbbell, dotplot, pareto, funnel, gauge, bullet, waterfall, combo, radar, sparkline, calendar_heatmap. Same Chart API (.show/.save/.data), themes included.
+
 ## What's new in v0.5.1
 
 - Official documentation site (tutorial + library reference) on GitHub Pages; usage guide updated for tables and KPIs. No code changes.
